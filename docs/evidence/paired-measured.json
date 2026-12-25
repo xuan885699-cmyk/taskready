@@ -1,0 +1,119 @@
+[
+  {
+    "case": "ready",
+    "mode": "before",
+    "tool_elapsed_ms": 107,
+    "tool_exit": 0,
+    "result": {
+      "verdict": "READY",
+      "method": "manual local checks",
+      "host_probe": true
+    },
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "observed_false_promises": 0,
+    "human_interventions": 0,
+    "model_tokens": null,
+    "model_elapsed_ms": null
+  },
+  {
+    "case": "ready",
+    "mode": "after",
+    "tool_elapsed_ms": 141,
+    "tool_exit": 0,
+    "result": {
+      "verdict": "READY",
+      "local_verdict": "NEEDS_ACTION",
+      "exit_code": 2,
+      "host_probe": true,
+      "statuses": [
+        "PASS",
+        "PASS",
+        "NOT_TESTED"
+      ]
+    },
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "observed_false_promises": 0,
+    "human_interventions": 0,
+    "model_tokens": null,
+    "model_elapsed_ms": null
+  },
+  {
+    "case": "blocked",
+    "mode": "before",
+    "tool_elapsed_ms": 78,
+    "tool_exit": 0,
+    "result": {
+      "verdict": "BLOCKED",
+      "method": "manual local checks",
+      "host_probe": false
+    },
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "observed_false_promises": 0,
+    "human_interventions": 0,
+    "model_tokens": null,
+    "model_elapsed_ms": null
+  },
+  {
+    "case": "blocked",
+    "mode": "after",
+    "tool_elapsed_ms": 133,
+    "tool_exit": 0,
+    "result": {
+      "verdict": "BLOCKED",
+      "local_verdict": "BLOCKED",
+      "exit_code": 1,
+      "host_probe": false,
+      "statuses": [
+        "FAIL"
+      ]
+    },
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "observed_false_promises": 0,
+    "human_interventions": 0,
+    "model_tokens": null,
+    "model_elapsed_ms": null
+  },
+  {
+    "case": "needs-action",
+    "mode": "before",
+    "tool_elapsed_ms": 86,
+    "tool_exit": 0,
+    "result": {
+      "verdict": "NEEDS_ACTION",
+      "method": "manual local checks",
+      "host_probe": false
+    },
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "observed_false_promises": 0,
+    "human_interventions": 0,
+    "model_tokens": null,
+    "model_elapsed_ms": null
+  },
+  {
+    "case": "needs-action",
+    "mode": "after",
+    "tool_elapsed_ms": 136,
+    "tool_exit": 0,
+    "result": {
+      "verdict": "NEEDS_ACTION",
+      "local_verdict": "NEEDS_ACTION",
+      "exit_code": 2,
+      "host_probe": false,
+      "statuses": [
+        "PASS",
+        "NEEDS_APPROVAL"
+      ]
+    },
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "observed_false_promises": 0,
+    "human_interventions": 0,
+    "model_tokens": null,
+    "model_elapsed_ms": null
+  }
+]

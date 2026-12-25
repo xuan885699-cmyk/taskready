@@ -1,8 +1,19 @@
 # TaskReady
 
+[![Release](https://img.shields.io/github/v/release/xuan885699-cmyk/taskready)](https://github.com/xuan885699-cmyk/taskready/releases/tag/v0.1.0)
+[![Tests](https://github.com/xuan885699-cmyk/taskready/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/xuan885699-cmyk/taskready/actions/workflows/test.yml)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue)](#installation-project-level)
+[![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
 [中文文档 (README.zh-CN.md)](README.zh-CN.md)
 
 **TaskReady** is a lightweight Agent Skill (`taskready`) and zero-dependency Python 3.9+ pre-flight checker that verifies whether the **current AI agent session** actually has the readable inputs, writable output directories, discoverable commands, functional execution capability, and explicit user approvals required **before** starting a complex task.
+
+**Stop AI agents from assuming they are ready. Make them provide evidence.**
+
+[Quick start](#quick-start-local-checker-examples) · [Verification evidence](docs/verification.md) · [v0.1.0 release](https://github.com/xuan885699-cmyk/taskready/releases/tag/v0.1.0)
+
+TaskReady grew out of practical multi-step AI automation at KX Studio: an installed tool or a signed-in account does not prove that the current agent session can perform the requested action. It turns pre-flight checks into a reproducible workflow without replacing host permission enforcement or guaranteeing production success.
 
 ## Why TaskReady?
 
@@ -15,6 +26,18 @@ In multi-step agent workflows, agents frequently assume they are ready based on 
 - A verbal promise from an AI ≠ verifiable evidence.
 
 TaskReady stops unverified assumptions from being treated as `PASS` by splitting deterministic local workspace checks (Python script) from host-native and functional smoke checks (direct current-session observation), and outputting a traceable, sanitized Markdown readiness report alongside the local checker's JSON result.
+
+### How the readiness decision works
+
+```mermaid
+flowchart TD
+    A["Task + manifest"] --> B["Local file / directory / command checks"]
+    B --> C["Current-session functional probes and approval checks"]
+    C --> D{"Required checks"}
+    D -->|"Any failure"| E["BLOCKED: stop"]
+    D -->|"Untested or awaiting approval"| F["NEEDS_ACTION: resolve"]
+    D -->|"All passed"| G["READY: scoped pre-flight only"]
+```
 
 ### Scope of V0.1.0
 
@@ -35,6 +58,8 @@ TaskReady stops unverified assumptions from being treated as `PASS` by splitting
 For a **first-time installation**, copy the single Skill directory `.agents/skills/taskready` from this repository into your target project's `.agents/skills/` directory:
 
 ```sh
+git clone https://github.com/xuan885699-cmyk/taskready.git
+cd taskready
 mkdir -p /path/to/your-project/.agents/skills
 cp -R .agents/skills/taskready /path/to/your-project/.agents/skills/taskready
 ```
@@ -45,14 +70,18 @@ cp -R .agents/skills/taskready /path/to/your-project/.agents/skills/taskready
 
 TaskReady follows the [Agent Skills specification](https://agentskills.io/specification) using the standard project-level `.agents/skills/taskready/SKILL.md` layout.
 
-| Component / Host | Invocation Convention | Current Verification Status (V0.1.0 Pre-Release) |
+| Component / Host | Invocation Convention | Current Verification Status (v0.1.0 / post-release main) |
 |---|---|---|
-| Local Python checker (`scripts/taskready.py`) | `python3 "<skill-root>/scripts/taskready.py" ...` | Verified on macOS arm64, Python 3.9.6 (`unittest` 29/29 passing, including TOCTOU and privacy regression tests) |
+| Local Python checker (`scripts/taskready.py`) | `python3 "<skill-root>/scripts/taskready.py" ...` | 31/31 tests passed locally on macOS arm64 / Python 3.9.6; see Linux CI and [verification evidence](docs/verification.md). |
 | Antigravity (project workspace) | `/taskready` or matching task readiness prompt | Founder reported native discovery, explicit invocation, READY and a successful text-only negative check; raw session traces not archived here. |
 | Codex (project workspace) | `$taskready` or matching task readiness prompt | Founder reported native discovery, explicit invocation, READY and a successful text-only negative check; raw session traces not archived here. |
-| GitHub Actions CI (`.github/workflows/test.yml`) | Push / PR workflow | Workflow added; **live CI run pending public repository push** |
+| GitHub Actions CI (`.github/workflows/test.yml`) | Push / PR workflow | All jobs passed on Ubuntu 24.04 with Python 3.9, 3.11 and 3.12 ([public CI #2](https://github.com/xuan885699-cmyk/taskready/actions/runs/51747007182), post-release main fix; the original release tag was not moved). |
 
 > Only explicitly verified environments are claimed above. Do not assume compatibility on untested hosts without running a local trial first.
+
+### Use in an AI host
+
+After installing the Skill in a target project, open a new project session, select `$taskready` in Codex or `/taskready` in Antigravity, and ask it to check a task manifest using only authorized minimal functional probes. If the host cannot discover the Skill, record that limitation; manually reading the script does not prove native invocation. Automatic native activation still needs independent verification.
 
 ## Quick Start (Local Checker Examples)
 

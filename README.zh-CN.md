@@ -1,8 +1,19 @@
 # TaskReady
 
+[![Release](https://img.shields.io/github/v/release/xuan885699-cmyk/taskready)](https://github.com/xuan885699-cmyk/taskready/releases/tag/v0.1.0)
+[![Tests](https://github.com/xuan885699-cmyk/taskready/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/xuan885699-cmyk/taskready/actions/workflows/test.yml)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue)](#安装方法项目级)
+[![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
 [English Documentation (README.md)](README.md)
 
 **TaskReady** 是一个轻量的 Agent Skill（`taskready`）与零第三方依赖的 Python 3.9+ 前置检查器：在 AI 代理接受复杂执行任务后、进入正式生产前，用任务相关的最小安全探针核实**当前会话**是否真的具备所需的可读输入、可写输出目录、可发现命令、实际功能执行能力与明确人工授权，输出可追溯、脱敏的 Markdown 就绪报告并保留本地检查器的 JSON 结果。
+
+**不要让 AI 自以为准备好了，让它先提供证据。**
+
+[快速示例](#快速示例本地检查器) · [验证证据](docs/verification.md) · [正式发布 v0.1.0](https://github.com/xuan885699-cmyk/taskready/releases/tag/v0.1.0)
+
+项目源于 KX Studio 搭建多步骤 AI 自动化工作流时遇到的真实问题：工具已安装或账号已登录，并不代表当前会话可以完成指定操作。TaskReady 将预检变成可复现的工作流程，不承诺替代权限控制或保证生产任务成功。
 
 ## 解决什么痛点？
 
@@ -15,6 +26,18 @@
 - AI 的口头承诺 ≠ 可复现的验收证据。
 
 TaskReady 将“确定性的本地工作区检查（Python 脚本）”与“宿主原生能力/任务功能检查（当前会话直接观测）”清晰分离，防止未经验证的关键环节被误判为 `PASS`。
+
+### 工作原理
+
+```mermaid
+flowchart TD
+    A["任务 + 清单"] --> B["本地文件 / 目录 / 命令检查"]
+    B --> C["当前宿主验证实际功能和授权"]
+    C --> D{"必需项的状态"}
+    D -->|"存在失败"| E["BLOCKED：停止"]
+    D -->|"尚未实测或待授权"| F["NEEDS_ACTION：补足条件"]
+    D -->|"全部通过"| G["READY：仅代表本次预检通过"]
+```
 
 ### V0.1.0 功能边界
 
@@ -35,6 +58,8 @@ TaskReady 将“确定性的本地工作区检查（Python 脚本）”与“宿
 **首次安装**时，将仓库中唯一的 Skill 目录 `.agents/skills/taskready` 复制到目标项目的 `.agents/skills/` 目录：
 
 ```sh
+git clone https://github.com/xuan885699-cmyk/taskready.git
+cd taskready
 mkdir -p /path/to/your-project/.agents/skills
 cp -R .agents/skills/taskready /path/to/your-project/.agents/skills/taskready
 ```
@@ -45,14 +70,18 @@ cp -R .agents/skills/taskready /path/to/your-project/.agents/skills/taskready
 
 TaskReady 遵循 [Agent Skills 开放规范](https://agentskills.io/specification)，采用标准项目级路径 `.agents/skills/taskready/SKILL.md`。
 
-| 组件 / 宿主 | 调用约定 | 当前验证状态（V0.1.0 预发布） |
+| 组件 / 宿主 | 调用约定 | 当前验证状态（v0.1.0 / 发布后 main） |
 |---|---|---|
-| 本地 Python 检查器（`scripts/taskready.py`） | `python3 "<skill-root>/scripts/taskready.py" ...` | 已在 macOS arm64 / Python 3.9.6 实测通过（`unittest` 29/29 通过，含路径竞态与隐私回归测试） |
+| 本地 Python 检查器（`scripts/taskready.py`） | `python3 "<skill-root>/scripts/taskready.py" ...` | macOS arm64 / Python 3.9.6 本地 31/31 通过；另见 Linux CI 及[验证证据](docs/verification.md)。 |
 | Antigravity（项目工作区） | `/taskready` 或匹配任务前置检查需求的自然语言 | 创始人报告原生识别、显式调用、READY 与纯文本逆向测试通过；未归档原始会话轨迹。 |
 | Codex（项目工作区） | `$taskready` 或匹配任务前置检查需求的自然语言 | 创始人报告原生识别、显式调用、READY 与纯文本逆向测试通过；未归档原始会话轨迹。 |
-| GitHub Actions CI（`.github/workflows/test.yml`） | Push / PR 自动测试 | 工作流文件已就绪；**待公开推送后观察真实 CI 运行结果** |
+| GitHub Actions CI（`.github/workflows/test.yml`） | Push / PR 自动测试 | Ubuntu 24.04，Python 3.9 / 3.11 / 3.12 全部通过（[公开 CI #2](https://github.com/xuan885699-cmyk/taskready/actions/runs/51747007182)；发布后 main 修复，原标签未移动）。 |
 
 > 以上严格区分已实测项与待验证项，未实测平台不提前宣称兼容。
+
+### 在 AI 宿主中使用
+
+在目标项目中安装 Skill 后开启新的项目会话，选择 Codex 的 `$taskready` 或 Antigravity 的 `/taskready`，要求检查任务清单，并仅执行得到授权的最小功能探针。若宿主未发现 Skill，记录为未验证，不以手动读取脚本冒充原生调用。原生自动触发行为仍需进一步独立验证。
 
 ## 快速示例（本地检查器）
 
