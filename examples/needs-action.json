@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "task_id": "example-needs-action-001",
+  "goal": "Demonstrate why command discovery alone is not functional readiness and why host-native or approval-gated steps require explicit action.",
+  "checks": [
+    {
+      "id": "input-file",
+      "type": "file_readable",
+      "required": true,
+      "path": "fixtures/sample.txt"
+    },
+    {
+      "id": "output-dir",
+      "type": "directory_write_probe",
+      "required": true,
+      "path": "out"
+    },
+    {
+      "id": "python-cli",
+      "type": "command_discoverable",
+      "required": true,
+      "command": "python3"
+    },
+    {
+      "id": "functional-smoke",
+      "type": "host_native_or_functional",
+      "required": true,
+      "description": "Run an authorized minimal smoke check in the active host session; locating python3 on PATH does not prove the task workflow succeeds."
+    },
+    {
+      "id": "external-action-approval",
+      "type": "host_native_or_functional",
+      "required": true,
+      "requires_approval": true,
+      "description": "Confirm explicit user approval before performing any external write or publication step.",
+      "action_needed": "Obtain explicit user approval in the current session before proceeding."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "task_id": "example-ready-001",
+  "goal": "Verify local workspace input readability, output write capability, and Python discoverability before running a local script.",
+  "checks": [
+    {
+      "id": "input-file",
+      "type": "file_readable",
+      "required": true,
+      "path": "fixtures/sample.txt"
+    },
+    {
+      "id": "input-dir",
+      "type": "directory_exists",
+      "required": true,
+      "path": "fixtures"
+    },
+    {
+      "id": "output-dir",
+      "type": "directory_write_probe",
+      "required": true,
+      "path": "out"
+    },
+    {
+      "id": "python-cli",
+      "type": "command_discoverable",
+      "required": true,
+      "command": "python3"
+    }
+  ]
+}

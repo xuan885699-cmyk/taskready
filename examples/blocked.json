@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "example-blocked-001",
+  "goal": "Demonstrate a blocked verdict when required input files, output directory, or external commands are missing.",
+  "checks": [
+    {
+      "id": "missing-input",
+      "type": "file_readable",
+      "required": true,
+      "path": "fixtures/missing.txt"
+    },
+    {
+      "id": "missing-output",
+      "type": "directory_write_probe",
+      "required": true,
+      "path": "missing-out"
+    },
+    {
+      "id": "missing-command",
+      "type": "command_discoverable",
+      "required": true,
+      "command": "taskready-nonexistent-tool"
+    }
+  ]
+}
